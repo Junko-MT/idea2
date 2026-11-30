@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>展示会 備品プランナー</title>
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #172c29;
+    --muted: #4d635e;
+    --line: #dce6df;
+    --green: #196347;
+    --soft: #eaf5eb;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #f4f7f2;
+    color: var(--ink);
+    font: 1rem/1.65 system-ui, sans-serif;
+  }
+  h1, h2, p { margin: 0; }
+  header { background: #173b32; color: #fff; }
+  .wrap { width: min(1120px, calc(100% - 40px)); margin-inline: auto; }
+  .hero { padding-block: clamp(34px, 6vw, 68px); }
+  h1 { font-size: clamp(1.85rem, 5vw, 3rem); line-height: 1.25; }
+  .hero p { margin-top: 12px; color: #d6e8dd; }
+  main {
+    display: grid;
+    grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.35fr);
+    align-items: start;
+    gap: 24px;
+    padding-block: 28px 48px;
+  }
+  .card {
+    min-width: 0;
+    padding: clamp(18px, 3vw, 30px);
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    box-shadow: 0 8px 28px #173b3209;
+  }
+  h2 { font-size: 1.25rem; }
+  label { font-weight: 700; }
+  .field { display: grid; gap: 8px; margin-block: 20px; }
+  input, button { font: inherit; }
+  input[type="text"] {
+    width: 100%; min-height: 48px; padding: 8px 12px;
+    border: 1px solid #8ba39a; border-radius: 10px; color: inherit;
+  }
+  input[type="range"] { width: 100%; margin: 0; min-height: 32px; accent-color: var(--green); }
+  input[type="checkbox"] { width: 20px; height: 20px; margin: 0; accent-color: var(--green); }
+  .switch { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+  .between { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .hint { font-size: .875rem; color: var(--muted); }
+  .presets { display: flex; flex-wrap: wrap; gap: 8px; }
+  button {
+    cursor: pointer; min-height: 44px; padding: 8px 14px;
+    border: 1px solid var(--line); border-radius: 10px;
+    background: var(--soft); color: #174e39; font-weight: 700;
+  }
+  button:hover { background: #dcefe1; }
+  button[type="submit"] {
+    width: 100%; margin-top: 16px; background: var(--green); color: #fff; border-color: transparent;
+  }
+  button[type="submit"]:hover { background: #124c37; }
+  :focus-visible { outline: 3px solid #0a674f; outline-offset: 3px; }
+  output { background: var(--soft); border-radius: 8px; padding: 1px 10px; font-weight: 750; }
+  .result-header { margin-bottom: 16px; }
+  #result-state { margin-top: 5px; overflow-wrap: anywhere; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 11px 8px; text-align: left; border-bottom: 1px solid var(--line); }
+  thead th { background: var(--soft); font-size: .875rem; }
+  tbody th { font-weight: 650; }
+  td:last-child, thead th:last-child { text-align: right; white-space: nowrap; }
+  td:last-child { font-variant-numeric: tabular-nums; }
+  .note { margin-top: 16px; }
+  [hidden] { display: none !important; }
+  @media (max-width: 760px) {
+    main { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  }
+  @media (max-width: 420px) {
+    .wrap { width: calc(100% - 24px); }
+    th, td { padding-inline: 5px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap hero">
+    <h1>展示会 備品プランナー</h1>
+    <p>会場と出展条件から、発送する備品の種類と数量を見積もります。</p>
+  </div>
+</header>
+<main class="wrap">
+  <section class="card" aria-labelledby="conditions">
+    <h2 id="conditions">出展条件</h2>
+    <form id="planner">
+      <div class="field">
+        <label for="venue">会場名称</label>
+        <input id="venue" type="text" maxlength="100" placeholder="例：東京ビッグサイト" required>
+        <div class="presets" role="group" aria-label="会場の入力例">
+          <button type="button" data-venue="東京ビッグサイト">東京ビッグサイト</button>
+          <button type="button" data-venue="幕張メッセ">幕張メッセ</button>
+          <button type="button" data-venue="パシフィコ横浜">パシフィコ横浜</button>
+        </div>
+      </div>
+      <div class="field">
+        <div class="between">
+          <label for="booths">ブース数</label>
+          <output id="booth-count" for="booths">1 小間</output>
+        </div>
+        <input id="booths" type="range" min="1" max="12" value="1">
+        <div class="between hint" aria-hidden="true"><span>1 小間</span><span>12 小間</span></div>
+      </div>
+      <label class="switch"><input id="demo" type="checkbox" checked>モニターで映像を流す</label>
+      <button type="submit">備品リストを表示</button>
+    </form>
+  </section>
+  <section class="card" aria-labelledby="result-title">
+    <div class="result-header">
+      <h2 id="result-title">発送備品リスト</h2>
+      <p class="hint" id="result-state" role="status">会場名称を入力すると、ここに数量の目安が表示されます。</p>
+    </div>
+    <div id="result" hidden>
+      <table aria-labelledby="result-title">
+        <thead><tr><th scope="col">分類</th><th scope="col">品目</th><th scope="col">数量</th></tr></thead>
+        <tbody id="items"></tbody>
+      </table>
+      <p class="hint note">数量は目安です。発送前に、主催者の備品手配・電源・搬入条件をご確認ください。</p>
+    </div>
+  </section>
+</main>
+<script>
+  const venue = document.getElementById('venue');
+  const booths = document.getElementById('booths');
+  const demo = document.getElementById('demo');
+  const boothCount = document.getElementById('booth-count');
+  const result = document.getElementById('result');
+  const resultState = document.getElementById('result-state');
+  const items = document.getElementById('items');
+
+  function estimate(name, count, hasDemo) {
+    const largeVenue = /東京ビッグサイト|東京国際展示場|幕張メッセ|インテックス大阪|ポートメッセなごや/.test(name);
+    const rows = [
+      ['掲示', 'スタンドバナー', count, '本'],
+      ['展示', '展示台', count, '台'],
+      ['展示', '椅子', count * 2, '脚'],
+      ['配布', 'パンフレット', count * 100, '部'],
+      ['搬入', '折りたたみ台車', largeVenue ? Math.ceil(count / 2) : Math.ceil(count / 4), '台'],
+      ['設営', '養生テープ', count, '巻']
+    ];
+    if (hasDemo) {
+      rows.unshift(
+        ['映像', 'モニター', count, '台'],
+        ['映像', 'モニタースタンド', count, '台'],
+        ['映像', 'HDMIケーブル', count, '本'],
+        ['電源', '延長コード', count, '本']
+      );
+    }
+    return rows;
+  }
+
+  function render() {
+    const name = venue.value.normalize('NFKC').trim();
+    const count = booths.valueAsNumber;
+    boothCount.textContent = count + ' 小間';
+    venue.setCustomValidity('');
+    if (!name) {
+      result.hidden = true;
+      resultState.textContent = '会場名称を入力すると、ここに数量の目安が表示されます。';
+      return false;
+    }
+
+    const rows = estimate(name, count, demo.checked);
+    const fragment = document.createDocumentFragment();
+    for (const [category, item, quantity, unit] of rows) {
+      const row = document.createElement('tr');
+      row.insertCell().textContent = category;
+      const heading = document.createElement('th');
+      heading.scope = 'row';
+      heading.textContent = item;
+      row.append(heading);
+      row.insertCell().textContent = quantity.toLocaleString('ja-JP') + ' ' + unit;
+      fragment.append(row);
+    }
+    items.replaceChildren(fragment);
+    resultState.textContent = name + ' ／ ' + count + ' 小間 ／ ' + rows.length + ' 品目';
+    result.hidden = false;
+    return true;
+  }
+
+  venue.addEventListener('input', render);
+  booths.addEventListener('input', render);
+  demo.addEventListener('change', render);
+
+  document.querySelectorAll('[data-venue]').forEach(button => {
+    button.addEventListener('click', () => {
+      venue.value = button.dataset.venue;
+      render();
+    });
+  });
+
+  document.getElementById('planner').addEventListener('submit', event => {
+    event.preventDefault();
+    if (render()) {
+      result.scrollIntoView({ block: 'nearest' });
+    } else {
+      venue.setCustomValidity('会場名称を入力してください。');
+      venue.reportValidity();
+    }
+  });
+  render();
+</script>
+</body>
+</html>
